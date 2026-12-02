@@ -73,7 +73,7 @@ export function App() {
         {error && <p className="app-error">{error}</p>}
       </section>
 
-      <DecibelChart data={measurements} threshold={threshold} />
+      <DecibelChart measurements={measurements} threshold={threshold} />
     </main>
   );
 }

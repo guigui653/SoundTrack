@@ -93,40 +93,23 @@ body {
   color: #f87171;
 }
 
-.decibel-chart {
+.chart-container {
+  position: relative;
+  height: 320px;
   padding: 1.25rem;
   border-radius: 12px;
   background-color: #171a23;
   border: 1px solid #262b38;
 }
 
-.decibel-chart__header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 1rem;
-}
-
-.decibel-chart__header h2 {
-  margin: 0;
-  font-size: 1.15rem;
-}
-
-.decibel-chart__header span {
-  font-size: 0.9rem;
-  color: #9ca3af;
-}
-
-.decibel-chart__canvas {
-  min-height: 220px;
+.chart-empty {
+  height: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
+  text-align: center;
+  color: #94a3b8;
   border: 1px dashed #374151;
   border-radius: 8px;
-}
-
-.decibel-chart__empty {
-  margin: 0;
-  color: #9ca3af;
+  padding: 1rem;
 }
