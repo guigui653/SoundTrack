@@ -46,6 +46,11 @@ body {
   border: 1px solid #262b38;
 }
 
+.app-actions {
+  display: flex;
+  gap: 0.75rem;
+}
+
 .app-button {
   align-self: flex-start;
   padding: 0.65rem 1.25rem;

@@ -1,13 +1,13 @@
 // Gráfico deslizante em tempo real com linha de alerta
 
-import type { AudioSample } from '../types/audio'
+import type { MeasurementPoint } from '../types/audio';
 
 export interface DecibelChartProps {
-  data: AudioSample[]
-  alertThresholdDb: number
+  data: MeasurementPoint[];
+  threshold: number;
 }
 
-export function DecibelChart({ data, alertThresholdDb }: DecibelChartProps) {
+export function DecibelChart({ data, threshold }: DecibelChartProps) {
   return (
     <section
       className="decibel-chart"
@@ -15,7 +15,7 @@ export function DecibelChart({ data, alertThresholdDb }: DecibelChartProps) {
     >
       <div className="decibel-chart__header">
         <h2>Nível sonoro em tempo real</h2>
-        <span>Limite de alerta: {alertThresholdDb} dB</span>
+        <span>Limite de alerta: {threshold} dB</span>
       </div>
       <div className="decibel-chart__canvas">
         {data.length === 0 ? (
@@ -27,5 +27,5 @@ export function DecibelChart({ data, alertThresholdDb }: DecibelChartProps) {
         )}
       </div>
     </section>
-  )
+  );
 }

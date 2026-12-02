@@ -1,20 +1,19 @@
 // Painel principal, controles e calibração
 
-import { useState } from 'react'
-import { DecibelChart } from './components/DecibelChart'
-import { useAudioMeter } from './hooks/useAudioMeter'
-import './App.css'
+import { useState } from 'react';
+import { DecibelChart } from './components/DecibelChart';
+import { useAudioMeter } from './hooks/useAudioMeter';
+import './App.css';
 
 export function App() {
-  const [calibrationOffsetDb, setCalibrationOffsetDb] = useState(0)
-  const [alertThresholdDb, setAlertThresholdDb] = useState(70)
+  const [calibrationOffset, setCalibrationOffset] = useState(94);
+  const [threshold, setThreshold] = useState(70);
 
-  const { isListening, currentDb, peakDb, history, error, start, stop } =
+  const { isMonitoring, error, stats, measurements, start, stop, reset } =
     useAudioMeter({
-      calibrationOffsetDb,
-      alertThresholdDb,
-      windowSeconds: 60,
-    })
+      calibrationOffset,
+      threshold,
+    });
 
   return (
     <main className="app-panel">
@@ -24,41 +23,49 @@ export function App() {
       </header>
 
       <section className="app-controls">
-        <button
-          type="button"
-          onClick={isListening ? stop : start}
-          className="app-button"
-        >
-          {isListening ? 'Parar captura' : 'Iniciar captura'}
-        </button>
+        <div className="app-actions">
+          <button
+            type="button"
+            onClick={isMonitoring ? stop : start}
+            className="app-button"
+          >
+            {isMonitoring ? 'Parar captura' : 'Iniciar captura'}
+          </button>
+
+          <button type="button" onClick={reset} className="app-button">
+            Resetar
+          </button>
+        </div>
 
         <div className="app-metrics">
-          <span>Atual: {currentDb.toFixed(1)} dB</span>
-          <span>Pico: {peakDb.toFixed(1)} dB</span>
+          <span>Atual: {stats.currentDb.toFixed(1)} dB</span>
+          <span>Média: {stats.avgDb.toFixed(1)} dB</span>
+          <span>Pico: {stats.peakDb.toFixed(1)} dB</span>
+          {stats.isAlert && <span>ALERTA</span>}
         </div>
 
         <div className="app-calibration">
           <label>
-            Calibração ({calibrationOffsetDb} dB)
+            Calibração ({calibrationOffset} dB)
             <input
               type="range"
-              min={-30}
-              max={30}
+              min={60}
+              max={120}
               step={1}
-              value={calibrationOffsetDb}
-              onChange={(e) => setCalibrationOffsetDb(Number(e.target.value))}
+              value={calibrationOffset}
+              onChange={(e) => setCalibrationOffset(Number(e.target.value))}
             />
           </label>
 
           <label>
-            Alerta ({alertThresholdDb} dB)
+            Alerta ({threshold} dB)
             <input
               type="range"
               min={40}
               max={100}
               step={1}
-              value={alertThresholdDb}
-              onChange={(e) => setAlertThresholdDb(Number(e.target.value))}
+              value={threshold}
+              onChange={(e) => setThreshold(Number(e.target.value))}
             />
           </label>
         </div>
@@ -66,9 +73,9 @@ export function App() {
         {error && <p className="app-error">{error}</p>}
       </section>
 
-      <DecibelChart data={history} alertThresholdDb={alertThresholdDb} />
+      <DecibelChart data={measurements} threshold={threshold} />
     </main>
-  )
+  );
 }
 
-export default App
+export default App;
