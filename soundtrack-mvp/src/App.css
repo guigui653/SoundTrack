@@ -1,105 +1,169 @@
-/* Estilização do painel */
-
 :root {
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  line-height: 1.5;
-  color: #e5e7eb;
-  background-color: #0f1117;
   color-scheme: dark;
-}
-
-* {
-  box-sizing: border-box;
+  font-family: Inter, system-ui, -apple-system, sans-serif;
+  background-color: #0f172a;
+  color: #f8fafc;
 }
 
 body {
   margin: 0;
-  min-height: 100vh;
 }
 
-.app-panel {
+.container {
   max-width: 960px;
   margin: 0 auto;
-  padding: 2rem 1.5rem;
+  padding: 2rem 1.25rem;
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
 }
 
-.app-header h1 {
-  margin: 0 0 0.25rem;
-  font-size: 2rem;
-}
-
-.app-header p {
-  margin: 0;
-  color: #9ca3af;
-}
-
-.app-controls {
+.header {
   display: flex;
-  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
   gap: 1rem;
-  padding: 1.25rem;
-  border-radius: 12px;
-  background-color: #171a23;
-  border: 1px solid #262b38;
 }
 
-.app-actions {
+.header h1 {
+  margin: 0;
+  font-size: 1.75rem;
+}
+
+.subtitle {
+  margin: 0.25rem 0 0;
+  color: #94a3b8;
+  font-size: 0.9rem;
+}
+
+.badge {
+  padding: 0.35rem 0.75rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.badge-live {
+  background: rgba(34, 197, 94, 0.2);
+  color: #4ade80;
+  border: 1px solid rgba(74, 222, 128, 0.4);
+}
+
+.badge-idle {
+  background: rgba(148, 163, 184, 0.15);
+  color: #cbd5e1;
+}
+
+.error-banner {
+  padding: 0.85rem 1rem;
+  border-radius: 8px;
+  background: rgba(239, 68, 68, 0.15);
+  border: 1px solid rgba(239, 68, 68, 0.5);
+  color: #fca5a5;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1.25rem;
+  padding: 1.25rem;
+  background: #1e293b;
+  border-radius: 12px;
+}
+
+.actions {
   display: flex;
   gap: 0.75rem;
 }
 
-.app-button {
-  align-self: flex-start;
-  padding: 0.65rem 1.25rem;
-  border: none;
+.btn {
+  padding: 0.65rem 1.15rem;
   border-radius: 8px;
-  background-color: #2563eb;
-  color: #ffffff;
-  font-size: 0.95rem;
+  border: none;
   font-weight: 600;
   cursor: pointer;
 }
 
-.app-button:hover {
-  background-color: #1d4ed8;
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
 }
 
-.app-metrics {
-  display: flex;
-  gap: 1.5rem;
-  font-size: 1.1rem;
-  font-weight: 600;
+.btn-primary {
+  background: #0284c7;
+  color: #fff;
 }
 
-.app-calibration {
+.btn-danger {
+  background: #dc2626;
+  color: #fff;
+}
+
+.btn-secondary {
+  background: #334155;
+  color: #f1f5f9;
+}
+
+.sliders {
   display: flex;
   flex-wrap: wrap;
   gap: 1.5rem;
 }
 
-.app-calibration label {
+.slider-group {
   display: flex;
   flex-direction: column;
   gap: 0.35rem;
-  font-size: 0.9rem;
-  color: #d1d5db;
+  font-size: 0.85rem;
+  color: #cbd5e1;
 }
 
-.app-error {
-  margin: 0;
-  color: #f87171;
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 1rem;
+}
+
+.card {
+  background: #1e293b;
+  padding: 1.1rem 1.25rem;
+  border-radius: 12px;
+  border: 1px solid #334155;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.card-alert {
+  border-color: #ef4444;
+  background: rgba(239, 68, 68, 0.14);
+}
+
+.card-label {
+  font-size: 0.8rem;
+  color: #94a3b8;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.card-value {
+  font-size: 1.6rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.chart-section {
+  background: #1e293b;
+  padding: 1.25rem;
+  border-radius: 12px;
+  border: 1px solid #334155;
 }
 
 .chart-container {
   position: relative;
-  height: 320px;
-  padding: 1.25rem;
-  border-radius: 12px;
-  background-color: #171a23;
-  border: 1px solid #262b38;
+  height: 360px;
 }
 
 .chart-empty {
@@ -107,9 +171,6 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  text-align: center;
   color: #94a3b8;
-  border: 1px dashed #374151;
-  border-radius: 8px;
-  padding: 1rem;
+  text-align: center;
 }
