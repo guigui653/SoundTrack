@@ -26,7 +26,6 @@ public record CreateSessionRequest(
 
         Instant endedAt,
 
-        @Valid
-        List<MeasurementItemRequest> measurements
+        List<@Valid MeasurementItemRequest> measurements
 ) {
 }
