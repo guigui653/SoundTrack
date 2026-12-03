@@ -6,12 +6,11 @@ import com.soundtrack.api.dto.CreateSessionRequest;
 import com.soundtrack.api.dto.MeasurementResponse;
 import com.soundtrack.api.dto.SessionDetailResponse;
 import com.soundtrack.api.dto.SessionSummaryResponse;
+import com.soundtrack.api.exception.ResourceNotFoundException;
 import com.soundtrack.api.repository.DecibelMeasurementRepository;
 import com.soundtrack.api.repository.MonitoringSessionRepository;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -73,8 +72,8 @@ public class MonitoringSessionService {
     @Transactional(readOnly = true)
     public SessionDetailResponse getSessionById(UUID id) {
         MonitoringSession session = sessionRepository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND, "Sessão de monitoramento não encontrada."
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Sessão de monitoramento não encontrada: " + id
                 ));
 
         List<MeasurementResponse> measurements = measurementRepository
@@ -89,8 +88,8 @@ public class MonitoringSessionService {
     @Transactional
     public void deleteSession(UUID id) {
         if (!sessionRepository.existsById(id)) {
-            throw new ResponseStatusException(
-                    HttpStatus.NOT_FOUND, "Sessão de monitoramento não encontrada."
+            throw new ResourceNotFoundException(
+                    "Sessão de monitoramento não encontrada: " + id
             );
         }
         sessionRepository.deleteById(id);
