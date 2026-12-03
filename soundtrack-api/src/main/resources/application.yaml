@@ -2,6 +2,11 @@ spring:
   application:
     name: soundtrack-api
 
+  servlet:
+    multipart:
+      max-file-size: 50MB
+      max-request-size: 55MB
+
   datasource:
     url: jdbc:postgresql://localhost:5432/soundtrack
     username: postgres
@@ -20,6 +25,10 @@ spring:
   flyway:
     enabled: true
     locations: classpath:db/migration
+
+soundtrack:
+  storage:
+    local-dir: ./uploads/audio
 
 server:
   port: 8080
