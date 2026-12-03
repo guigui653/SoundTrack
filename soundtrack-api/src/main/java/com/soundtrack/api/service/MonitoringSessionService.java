@@ -2,13 +2,17 @@ package com.soundtrack.api.service;
 
 import com.soundtrack.api.domain.DecibelMeasurement;
 import com.soundtrack.api.domain.MonitoringSession;
+import com.soundtrack.api.dto.AudioRecordingResponse;
 import com.soundtrack.api.dto.CreateSessionRequest;
 import com.soundtrack.api.dto.MeasurementResponse;
 import com.soundtrack.api.dto.SessionDetailResponse;
 import com.soundtrack.api.dto.SessionSummaryResponse;
+import com.soundtrack.api.dto.UpdateSessionRequest;
 import com.soundtrack.api.exception.ResourceNotFoundException;
+import com.soundtrack.api.repository.AudioRecordingRepository;
 import com.soundtrack.api.repository.DecibelMeasurementRepository;
 import com.soundtrack.api.repository.MonitoringSessionRepository;
+import com.soundtrack.api.storage.StorageService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -23,13 +27,19 @@ public class MonitoringSessionService {
 
     private final MonitoringSessionRepository sessionRepository;
     private final DecibelMeasurementRepository measurementRepository;
+    private final AudioRecordingRepository recordingRepository;
+    private final StorageService storageService;
 
     public MonitoringSessionService(
             MonitoringSessionRepository sessionRepository,
-            DecibelMeasurementRepository measurementRepository
+            DecibelMeasurementRepository measurementRepository,
+            AudioRecordingRepository recordingRepository,
+            StorageService storageService
     ) {
         this.sessionRepository = sessionRepository;
         this.measurementRepository = measurementRepository;
+        this.recordingRepository = recordingRepository;
+        this.storageService = storageService;
     }
 
     @Transactional
@@ -76,13 +86,31 @@ public class MonitoringSessionService {
                         "Sessão de monitoramento não encontrada: " + id
                 ));
 
-        List<MeasurementResponse> measurements = measurementRepository
-                .findBySessionIdOrderByOffsetMsAsc(id)
-                .stream()
-                .map(MeasurementResponse::from)
-                .toList();
+        return buildDetail(session);
+    }
 
-        return SessionDetailResponse.from(session, measurements);
+    @Transactional
+    public SessionDetailResponse updateSession(UUID id, UpdateSessionRequest request) {
+        MonitoringSession session = sessionRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Sessão de monitoramento não encontrada: " + id
+                ));
+
+        if (request.title() != null) {
+            if (request.title().isBlank()) {
+                throw new IllegalArgumentException("O título da sessão não pode ficar em branco.");
+            }
+            session.setTitle(request.title().trim());
+        }
+        if (request.notes() != null) {
+            session.setNotes(request.notes());
+        }
+        if (request.endedAt() != null) {
+            session.setEndedAt(request.endedAt());
+        }
+
+        MonitoringSession updated = sessionRepository.save(session);
+        return buildDetail(updated);
     }
 
     @Transactional
@@ -93,6 +121,26 @@ public class MonitoringSessionService {
             );
         }
         sessionRepository.deleteById(id);
+        sessionRepository.flush();
+        storageService.deleteSessionDirectory(id);
+    }
+
+    private SessionDetailResponse buildDetail(MonitoringSession session) {
+        UUID id = session.getId();
+
+        List<MeasurementResponse> measurements = measurementRepository
+                .findBySessionIdOrderByOffsetMsAsc(id)
+                .stream()
+                .map(MeasurementResponse::from)
+                .toList();
+
+        List<AudioRecordingResponse> recordings = recordingRepository
+                .findBySessionIdOrderByStartOffsetMsAsc(id)
+                .stream()
+                .map(AudioRecordingResponse::from)
+                .toList();
+
+        return SessionDetailResponse.from(session, measurements, recordings);
     }
 
     private SessionSummaryResponse buildSummary(MonitoringSession session, List<DecibelMeasurement> measurements) {

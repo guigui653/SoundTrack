@@ -3,6 +3,7 @@ package com.soundtrack.api.controller;
 import com.soundtrack.api.dto.CreateSessionRequest;
 import com.soundtrack.api.dto.SessionDetailResponse;
 import com.soundtrack.api.dto.SessionSummaryResponse;
+import com.soundtrack.api.dto.UpdateSessionRequest;
 import com.soundtrack.api.service.MonitoringSessionService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -35,6 +36,14 @@ public class SessionController {
     @GetMapping("/{id}")
     public SessionDetailResponse getById(@PathVariable UUID id) {
         return sessionService.getSessionById(id);
+    }
+
+    @PatchMapping("/{id}")
+    public SessionDetailResponse update(
+            @PathVariable UUID id,
+            @Valid @RequestBody UpdateSessionRequest request
+    ) {
+        return sessionService.updateSession(id, request);
     }
 
     @DeleteMapping("/{id}")

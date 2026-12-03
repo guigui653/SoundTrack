@@ -16,8 +16,11 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
+import java.util.Comparator;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.stream.Stream;
 
 @Service
 public class LocalStorageService implements StorageService {
@@ -85,6 +88,26 @@ public class LocalStorageService implements StorageService {
             Files.deleteIfExists(filePath);
         } catch (IOException ex) {
             log.warn("Não foi possível remover o arquivo físico '{}': {}", storageKey, ex.getMessage());
+        }
+    }
+
+    @Override
+    public void deleteSessionDirectory(UUID sessionId) {
+        Path sessionDir = resolveSafePath(sessionId.toString());
+        if (!Files.exists(sessionDir)) {
+            return;
+        }
+
+        try {
+            List<Path> pathsToDelete;
+            try (Stream<Path> walk = Files.walk(sessionDir)) {
+                pathsToDelete = walk.sorted(Comparator.reverseOrder()).toList();
+            }
+            for (Path path : pathsToDelete) {
+                Files.deleteIfExists(path);
+            }
+        } catch (IOException ex) {
+            log.warn("Não foi possível remover o diretório da sessão '{}': {}", sessionId, ex.getMessage());
         }
     }
 

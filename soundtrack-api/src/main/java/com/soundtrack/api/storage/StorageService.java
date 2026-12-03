@@ -12,4 +12,6 @@ public interface StorageService {
     Resource loadAsResource(String storageKey);
 
     void delete(String storageKey);
+
+    void deleteSessionDirectory(UUID sessionId);
 }
